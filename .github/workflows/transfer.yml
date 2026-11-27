@@ -1,0 +1,47 @@
+name: SwissTransfer to GitHub Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      transfer_url:
+        description: SwissTransfer link
+        required: true
+        type: string
+      transfer_password:
+        description: Password (optional)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download from SwissTransfer
+        env:
+          TRANSFER_URL: ${{ inputs.transfer_url }}
+          TRANSFER_PASSWORD: ${{ inputs.transfer_password }}
+        run: |
+          mkdir -p downloads
+          if [ -n "$TRANSFER_PASSWORD" ]; then
+            npx --yes swish-dl "$TRANSFER_URL" -p "$TRANSFER_PASSWORD" -o downloads
+          else
+            npx --yes swish-dl "$TRANSFER_URL" -o downloads
+          fi
+
+      - name: Create GitHub Release and upload files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          files=(downloads/*)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No files were downloaded."
+            exit 1
+          fi
+          tag="swisstransfer-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" "${files[@]}" \
+            --title "SwissTransfer import ${GITHUB_RUN_NUMBER}" \
+            --notes "Imported automatically from SwissTransfer."
