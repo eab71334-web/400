@@ -1,0 +1,2 @@
+Test upload from ChatGPT GitHub integration.
+This is a small text file, not the EXE.
