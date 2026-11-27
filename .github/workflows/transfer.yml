@@ -31,6 +31,7 @@ jobs:
           TRANSFER_PASSWORD: ${{ inputs.transfer_password }}
         run: |
           node <<'NODE'
+          (async () => {
           const input = process.env.TRANSFER_URL;
           let url;
           try { url = new URL(input); } catch { throw new Error('The transfer link is not a valid URL.'); }
@@ -65,6 +66,7 @@ jobs:
           for (const file of files) {
             console.log(`- ${file.fileName} (${file.fileSizeInBytes} bytes)`);
           }
+          })().catch(err => { console.error(err.message); process.exit(1); });
           NODE
 
       - name: Download files (no Release is created here)
