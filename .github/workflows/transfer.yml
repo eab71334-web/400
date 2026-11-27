@@ -25,10 +25,13 @@ jobs:
           TRANSFER_PASSWORD: ${{ inputs.transfer_password }}
         run: |
           mkdir -p downloads
+          git clone --depth 1 https://github.com/tekru-labs/swish-dl.git swish-dl
+          cd swish-dl
+          npm install
           if [ -n "$TRANSFER_PASSWORD" ]; then
-            npx --yes swish-dl "$TRANSFER_URL" -p "$TRANSFER_PASSWORD" -o downloads
+            node index.js "$TRANSFER_URL" -p "$TRANSFER_PASSWORD" -o ../downloads
           else
-            npx --yes swish-dl "$TRANSFER_URL" -o downloads
+            node index.js "$TRANSFER_URL" -o ../downloads
           fi
 
       - name: Create GitHub Release and upload files
